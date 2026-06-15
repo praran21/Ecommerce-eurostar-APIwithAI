@@ -1,0 +1,151 @@
+openapi: 3.0.0
+info:
+  title: Ecommerce Express API
+  version: 1.0.0
+  description: In-memory e-commerce API with JWT authentication and a checkout flow.
+servers:
+  - url: http://localhost:3000
+paths:
+  /api/healthcheck:
+    get:
+      summary: Healthcheck
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+  /api/register:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Created
+        '400':
+          description: Bad Request
+  /api/login:
+    post:
+      summary: Login and receive JWT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '401':
+          description: Unauthorized
+  /api/checkout:
+    post:
+      summary: Checkout cart (authenticated)
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CheckoutRequest'
+      responses:
+        '200':
+          description: Checkout result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CheckoutResponse'
+        '400':
+          description: Bad Request
+        '401':
+          description: Unauthorized
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+    CheckoutItem:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId:
+          type: string
+        quantity:
+          type: integer
+    CheckoutRequest:
+      type: object
+      required: [paymentMethod, items]
+      properties:
+        paymentMethod:
+          type: string
+          enum: [cash, card]
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CheckoutItem'
+    CheckoutResponse:
+      type: object
+      properties:
+        total:
+          type: number
+        discount:
+          type: number
+        finalAmount:
+          type: number
+    Product:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        price:
+          type: number
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+tags:
+  - name: auth
+  - name: checkout
+  - name: health
